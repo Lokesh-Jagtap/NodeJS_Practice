@@ -6,36 +6,67 @@ const app = express();
 
 app.use(express.json());
 
-app.post("/signup",async (req, res)=>{
-    //Creating new instance of user model and saving it to database
-    //create data dynamically from request body
-    const userObj = new User(req.body)
-//     const userObj = new User({
-//         firstName:"Lokesh",
-//         lastName:"Jagtap",
-//         email:"lokesh@g.com",
-//         password:"password123",
-//         age:25,
-//         gender:"Male"
-//     }
-// )
-try{
+app.post("/signup", async (req, res) => {
+  //Creating new instance of user model and saving it to database
+  //create data dynamically from request body
+  const userObj = new User(req.body);
+  //     const userObj = new User({
+  //         firstName:"Lokesh",
+  //         lastName:"Jagtap",
+  //         email:"lokesh@g.com",
+  //         password:"password123",
+  //         age:25,
+  //         gender:"Male"
+  //     }
+  // )
+  try {
     await userObj.save();
-    res.send("User created successfully")
-}
-catch(err){
-    res.status(400).send("Error while creating user" + err.message)
-}
+    res.send("User created successfully");
+  } catch (err) {
+    res.status(400).send("Error while creating user" + err.message);
+  }
+});
+
+//Reading/getting all users from database
+app.get("/feeds", async (req, res) => {
+  try {
+    const users = await User.find();
+    if (users.length === 0) {
+      return res.status(404).send("No users found");
+    } else {
+      res.send(users);
+    }
+  } catch (err) {
+    res.status(400).send("Error while getting users" + err.message);
+  }
+});
+
+//getting user by EmailID
+app.get("/users", async (req, res) => {
+    const emailID = req.body.email;
+    
+    try {
+        const user = await User.find({ email: emailID });
+        if(user.length === 0) {
+            return res.status(404).send("No user found with this email");
+        }
+        else {
+        res.send(user);
+        }
+    } catch (err) {
+        res.status(400).send("Error while getting user" + err.message);
+    }
 });
 
 
 
-connectDB().then(() => {
-    console.log("Database connected successfully")
-    app.listen(3000, ()=>{
-    console.log("Server is running on port 3000")
-});
-
-}).catch((err) => {
-    console.log("Error while connecting to database", err)
-})
+connectDB()
+  .then(() => {
+    console.log("Database connected successfully");
+    app.listen(3000, () => {
+      console.log("Server is running on port 3000");
+    });
+  })
+  .catch((err) => {
+    console.log("Error while connecting to database", err);
+  });
