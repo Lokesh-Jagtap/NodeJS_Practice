@@ -75,7 +75,23 @@ app.delete("/delete", async (req, res) => {
     }
 })
 
-
+//update user by ID
+app.patch("/update", async (req, res)=>{
+    const userId = req.body.userId;
+    const userData = req.body;
+    try{
+        const user = await User.findByIdAndUpdate({_id:userId}, userData);
+        if(!user){
+            return res.status(404).send("No user found with this ID");
+        }
+        else{
+            res.send("User updated successfully");
+        }
+    }
+    catch(err){
+        res.status(400).send("Error while updating user" + err.message);
+    }
+})
 
 connectDB()
   .then(() => {
