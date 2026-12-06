@@ -1,5 +1,7 @@
 const mongoose = require("mongoose");
 
+const validator = require("validator");
+
 const userSchema = new mongoose.Schema(
   {
     firstName: {
@@ -18,12 +20,23 @@ const userSchema = new mongoose.Schema(
       trim: true,
       required: true,
       unique: true,
+      validate(value) {
+        if (!validator.isEmail(value)) {
+          throw new Error("Invalid email address");
+        }
+      }
+
     },
     password: {
       type: String,
       minLength: 8,
       maxLength: 30,
       required: true,
+      validator(value) {
+        if(!validator.isStrongPassword(value)) {
+            throw new Error("Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character" + value);
+        }
+      },
     },
     age: {
       type: Number,
@@ -49,7 +62,7 @@ const userSchema = new mongoose.Schema(
       },
       //OR add
       //default: undefined,
-      
+
       required: true,
     },
   },
