@@ -19,7 +19,15 @@ app.post("/signup", async (req, res) => {
   //     }
   // )
   const userObj = new User(req.body);
+
   try {
+    //API level validation for skills length
+    const { skills } = req.body;
+
+    if (skills.length > 5) {
+      throw new Error("Skills cannot be more than 5");
+    }
+
     await userObj.save();
     res.send("User created successfully");
   } catch (err) {
@@ -75,7 +83,7 @@ app.delete("/delete", async (req, res) => {
 
 //update user by ID
 app.patch("/update/:userId", async (req, res) => {
-  const userId = req.params.userId;
+  const userId = req.params?.userId;
   const userData = req.body;
 
   // Fields allowed to update
