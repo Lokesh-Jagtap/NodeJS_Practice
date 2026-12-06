@@ -80,7 +80,7 @@ app.patch("/update", async (req, res)=>{
     const userId = req.body.userId;
     const userData = req.body;
     try{
-        const user = await User.findByIdAndUpdate({_id:userId}, userData);
+        const user = await User.findByIdAndUpdate({_id:userId}, userData,{runValidators:true});
         if(!user){
             return res.status(404).send("No user found with this ID");
         }
