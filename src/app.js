@@ -3,10 +3,14 @@ const express = require("express");
 const connectDB = require("./config/database");
 const User = require("./models/user");
 const app = express();
+const bcrypt = require("bcrypt");
+const { validateSignUpData } = require("./utils/validations");
+// const { hashPassword } = require("./utils/validations");
 
 app.use(express.json());
 
 app.post("/signup", async (req, res) => {
+  //-----------------------------------------------------------------------
   //Creating new instance of user model and saving it to database
   //create data dynamically from request body
   //     const userObj = new User({
@@ -18,22 +22,68 @@ app.post("/signup", async (req, res) => {
   //         gender:"Male"
   //     }
   // )
-  const userObj = new User(req.body);
+  //-----------------------------------------------------------------------
 
   try {
-    //API level validation for skills length
-    const { skills } = req.body;
+    //Validation of Data
+    validateSignUpData(req);
 
-    if (skills.length > 5) {
-      throw new Error("Skills cannot be more than 5");
-    }
+    const { firstName, lastName, email, password, gender, age, skills } = req.body;
+
+    //Password Encryption
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const userObj = new User({
+      firstName,
+      lastName,
+      email,
+      password: hashedPassword,
+      gender,
+      age,
+      skills
+    });
+
+    //API level validation for skills length
+    // const { skills } = req.body;
+
+    // if (skills.length > 5) {
+    //   throw new Error("Skills cannot be more than 5");
+    // }
 
     await userObj.save();
     res.send("User created successfully");
   } catch (err) {
-    res.status(400).send("Error while creating user" + err.message);
+    res.status(400).send("ERROR :" + err.message);
   }
 });
+
+//login API
+app.post("/login", async (req, res) => {
+  const { email, password } = req.body;
+
+  try {
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      throw new Error("Invalid Credentials");
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+
+    if (!isPasswordValid) {
+      throw new Error("Invalid Credentials");
+    }
+    else {
+        res.status(200).send("Login successful");
+    }
+
+
+    res.send("Login successful");
+  } catch (err) {
+    res.status(400).send("Error while logging in" + err.message);
+  }
+});
+
 
 //Reading/getting all users from database
 app.get("/feeds", async (req, res) => {

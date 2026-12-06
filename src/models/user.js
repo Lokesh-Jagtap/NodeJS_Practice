@@ -30,9 +30,8 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       minLength: 8,
-      maxLength: 30,
       required: true,
-      validator(value) {
+      validate(value) {
         if(!validator.isStrongPassword(value)) {
             throw new Error("Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character" + value);
         }

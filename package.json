@@ -14,6 +14,7 @@
   "author": "LJ",
   "license": "ISC",
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "express": "^5.3.0",
     "mongoose": "^9.13.2",
     "nodemon": "^3.1.14",
