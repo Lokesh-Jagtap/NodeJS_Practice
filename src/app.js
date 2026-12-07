@@ -8,6 +8,8 @@ const jwt = require("jsonwebtoken");
 const cookieParser = require("cookie-parser");
 const { validateSignUpData } = require("./utils/validations");
 // const { hashPassword } = require("./utils/validations");
+const {userAuth} = require("./middleware/auth");
+
 
 app.use(express.json());
 app.use(cookieParser());
@@ -82,130 +84,39 @@ app.post("/login", async (req, res) => {
     //   console.log("JWT Token: ", token);
 
       //Add token to cookie and send back response to user
-      res.cookie("Token", token);
+      res.cookie("Token", token, {expires: new Date(Date.now() + 8 * 3600000)});
 
       return res.send("Login successful");
     } else {
       throw new Error("Invalid Credentials");
     }
-    res.send("Login successful");
   } catch (err) {
     res.status(400).send("Error while logging in" + err.message);
   }
 });
 
 //Profile API
-app.get("/profile", async (req, res) => {
+app.get("/profile",userAuth, async (req, res) => {
   try {
-    const cookies = req.cookies;
+    const user = req.user;
 
-    const { Token } = cookies;
-
-    // //Validate the token
-    // if(!Token){
-    //     return res.status(401).send("Unauthorized");
-    // }
-
-    //Validate the token
-
-    const isTokenValid = await jwt.verify(Token, "secretPrivateKey");
-
-    if (!isTokenValid) {
-      return res.status(401).send("Unauthorized");
-    }
-
-    console.log("isTokenValid: ", isTokenValid);
-    console.log(cookies);
-     res.send("Reading Cookies");
+    // console.log("User from profile API: ", user);
+     res.send(user);
   }
   catch (err) {
     return res.status(400).send("Error while reading cookies" + err.message);
   }
 });
 
-//Reading/getting all users from database
-app.get("/feeds", async (req, res) => {
+//Send Connection Request API
+app.post("/sendConnectionRequest", userAuth, async (req, res) => {
   try {
-    const users = await User.find();
-    if (users.length === 0) {
-      return res.status(404).send("No users found");
-    } else {
-      res.send(users);
-    }
+    const user = req.user;
+    console.log(user.firstName + " is sending a connection request");
+
+    res.send(user.firstName + " is sending a connection request");
   } catch (err) {
-    res.status(400).send("Error while getting users" + err.message);
-  }
-});
-
-//getting user by EmailID
-app.get("/users", async (req, res) => {
-  const emailID = req.body.email;
-
-  try {
-    const user = await User.find({ email: emailID });
-    if (user.length === 0) {
-      return res.status(404).send("No user found with this email");
-    } else {
-      res.send(user);
-    }
-  } catch (err) {
-    res.status(400).send("Error while getting user" + err.message);
-  }
-});
-
-//delete user by ID
-app.delete("/delete", async (req, res) => {
-  const userID = req.body.userID;
-  try {
-    // const user = await User.findByIdAndDelete(userID);
-    const user = await User.findOneAndDelete({ _id: userID });
-    if (!user) {
-      return res.status(404).send("No user found with this ID");
-    } else {
-      res.send("User deleted successfully");
-    }
-  } catch (err) {
-    res.status(400).send("Error while deleting user" + err.message);
-  }
-});
-
-//update user by ID
-app.patch("/update/:userId", async (req, res) => {
-  const userId = req.params?.userId;
-  const userData = req.body;
-
-  // Fields allowed to update
-  // Extract only allowed fields from request body
-  // const userData = {};
-
-  try {
-    const ALLOWED_UPDATES = ["skills", "password"];
-
-    const isUpdateAllowed = Object.keys(userData).every((key) =>
-      ALLOWED_UPDATES.includes(key),
-    );
-
-    if (!isUpdateAllowed) {
-      throw new Error("Updates not allowed for the provided fields");
-    }
-
-    // Update the user with the provided data
-    // const user = await User.findByIdAndUpdate({_id:userId}, userData,{runValidators:true, new: true});
-    const user = await User.findByIdAndUpdate({ _id: userId }, userData, {
-      runValidators: true,
-    });
-
-    if (userData.skills.length > 5) {
-      throw new Error("Skills cannot be more than 5");
-    }
-
-    if (!user) {
-      return res.status(404).send("No user found with this ID");
-    } else {
-      res.send("User updated successfully");
-    }
-  } catch (err) {
-    res.status(400).send("Error while updating user" + err.message);
+    res.status(400).send("Error while sending connection request" + err.message);
   }
 });
 
