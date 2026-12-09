@@ -52,6 +52,11 @@ const userSchema = new mongoose.Schema(
           throw new Error("Gender must be Male, Female or Other");
         }
       },
+      /*we can also add ENUM here*/
+      // enum: {
+      //   values: ["Male", "Female", "Others"],
+      //   message: `{VALUE} is invalid gender type`
+      // },
       required: true,
     },
     skills: {
