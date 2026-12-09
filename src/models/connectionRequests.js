@@ -7,6 +7,7 @@ const connectionRequestSchema = new mongoose.Schema(
     senderID: {
       //Here type of UserID will be as follow.
       type: mongoose.Schema.Types.ObjectId,
+      //Reference (relationship) between this schema(collection) and User schema(collection)
       ref: "User",
       required: true,
     },

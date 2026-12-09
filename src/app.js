@@ -6,6 +6,7 @@ const cookieParser = require("cookie-parser");
 const { requestRouter } = require("./routes/requests");
 const { authRouter } = require("./routes/auth");
 const { profileRouter } = require("./routes/profile");
+const userRouter = require("./routes/user");
 
 
 app.use(express.json());
@@ -14,6 +15,7 @@ app.use(cookieParser());
 app.use("/", requestRouter);
 app.use("/", authRouter);
 app.use("/", profileRouter);
+app.use("/", userRouter)
 
 
 
