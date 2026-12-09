@@ -2,8 +2,7 @@ const express = require("express");
 const requestRouter = express.Router();
 const { userAuth } = require("../middleware/auth");
 const ConnectionRequest = require("../models/connectionRequests");
-const User = require("../models/user")
-
+const User = require("../models/user");
 
 //Send Connection Request API
 /*
@@ -90,4 +89,47 @@ requestRouter.post(
   },
 );
 
+//Review Connections API
+requestRouter.post(
+  "/request/review/:status/:requestID",
+  userAuth,
+  async (req, res) => {
+    try {
+      const loggedInUser = req.user;
+
+      //validating status
+      //1]retrieve status
+      const { status, requestID } = req.params;
+      const allowedStatus = ["accepted", "rejected"];
+
+      if (!allowedStatus.includes(status)) {
+        return res.status(400).json({
+          message: "Invalid status type : " + status,
+        });
+      }
+
+      //validations for requestID and status should be interested
+      const connectionRequest = await ConnectionRequest.findOne({
+        _id: requestID,
+        receiverID: loggedInUser._id,
+        status: "interested",
+      });
+      if (!connectionRequest) {
+        return res.status(404).json({
+          message: "Connection Request not found",
+        });
+      }
+
+      //if all above validations works(positive) then save in DB
+      connectionRequest.status = status;
+
+      const data = await connectionRequest.save();
+
+      res.json({message:"connection request "+ status, data})
+      
+    } catch (err) {
+      res.status(400).send("ERROR" + err.message);
+    }
+  },
+);
 module.exports = { requestRouter };

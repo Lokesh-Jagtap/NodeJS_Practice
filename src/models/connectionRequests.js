@@ -45,7 +45,7 @@ connectionRequestSchema.pre("save", function (next) {
     throw new Error("Cannot send request to yourself");
   }
   //always call next(), otherwise further(next) functions will not work
-  next();
+//   next();
 });
 
 module.exports = mongoose.model("ConnectionRequest", connectionRequestSchema);
