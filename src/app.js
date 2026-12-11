@@ -9,7 +9,16 @@ const { profileRouter } = require("./routes/profile");
 const userRouter = require("./routes/user");
 const cors = require("cors")
 
-app.use(cors());
+app.use(cors(
+  /*
+    when we are on http cookies aren't getting stored in browser,
+    in order to store it we need to add as below
+  */
+ {
+  origin:"http://localhost:5173",
+  credentials: true
+ }
+  ));
 app.use(express.json());
 app.use(cookieParser());
 
