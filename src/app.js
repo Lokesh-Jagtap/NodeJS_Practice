@@ -7,8 +7,9 @@ const { requestRouter } = require("./routes/requests");
 const { authRouter } = require("./routes/auth");
 const { profileRouter } = require("./routes/profile");
 const userRouter = require("./routes/user");
+const cors = require("cors")
 
-
+app.use(cors());
 app.use(express.json());
 app.use(cookieParser());
 
