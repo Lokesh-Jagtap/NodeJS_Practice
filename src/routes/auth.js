@@ -4,7 +4,6 @@ const User = require("../models/user");
 const bcrypt = require("bcrypt");
 const { validateSignUpData } = require("../utils/validations");
 
-
 //Signup API
 authRouter.post("/signup", async (req, res) => {
   //-----------------------------------------------------------------------
@@ -25,7 +24,7 @@ authRouter.post("/signup", async (req, res) => {
     //Validation of Data
     validateSignUpData(req);
 
-    const { firstName, lastName, email, password, gender, age, skills } =
+    const { firstName, lastName, email, password, photoUrl, gender, age, skills } =
       req.body;
 
     //Password Encryption
@@ -36,6 +35,7 @@ authRouter.post("/signup", async (req, res) => {
       lastName,
       email,
       password: hashedPassword,
+      photoUrl,
       gender,
       age,
       skills,
@@ -70,19 +70,21 @@ authRouter.post("/login", async (req, res) => {
 
     if (isPasswordValid) {
       //Create a JWT
-      const token = await user.getJWT()
+      const token = await user.getJWT();
 
-    //   console.log("JWT Token: ", token);
+      //   console.log("JWT Token: ", token);
 
       //Add token to cookie and send back response to user
-      res.cookie("Token", token, {expires: new Date(Date.now() + 8 * 3600000)});
+      res.cookie("Token", token, {
+        expires: new Date(Date.now() + 8 * 3600000),
+      });
 
-      return res.send("Login successful");
+      return res.json(user);
     } else {
       throw new Error("Invalid Credentials");
     }
   } catch (err) {
-    res.status(400).send("Error while logging in" + err.message);
+    res.status(400).send(err.message);
   }
 });
 
@@ -95,6 +97,5 @@ authRouter.post("/logout", async (req, res) => {
     res.status(400).send("Error while logging out" + err.message);
   }
 });
-
 
 module.exports = { authRouter };

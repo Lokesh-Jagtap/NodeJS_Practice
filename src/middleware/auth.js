@@ -8,7 +8,9 @@ const userAuth = async (req, res, next) => {
 
     //Validate the token
     if (!Token) {
-      throw new Error("Token is not valid or Unavailable");
+      // throw new Error("Token is not valid or Unavailable")
+      return res.status(401).send("You are not logged in!");
+
     }
 
     //Verify the token
